@@ -35,4 +35,4 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { sign, auth, requireRole, SECRET };
+module.exports = { sign, auth,requireRole, SECRET };

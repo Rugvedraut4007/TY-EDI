@@ -78,9 +78,12 @@ const TITLES = {
 function Overview({ stats, complaints, onGo }) {
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="My complaints" value={stats?.complaints ?? 0} icon="📣" tone="info" />
-        <StatCard label="Open complaints" value={stats?.openComplaints ?? 0} icon="⏳" tone="warn" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Approved medicines" value={stats?.medicines ?? 0} icon="💊" />
+        <StatCard label="My complaints" value={stats?.complaints ?? 0} icon="📣" tone="info"
+          onClick={() => onGo("complaints")} />
+        <StatCard label="Open complaints" value={stats?.openComplaints ?? 0} icon="⏳" tone="warn"
+          onClick={() => onGo("complaints")} />
         <StatCard label="Bills on record" value={stats?.bills ?? 0} icon="🧾" tone="ink" />
       </div>
 

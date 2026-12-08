@@ -7,6 +7,8 @@
 DROP TABLE IF EXISTS bill_items CASCADE;
 DROP TABLE IF EXISTS bills CASCADE;
 DROP TABLE IF EXISTS complaints CASCADE;
+DROP TABLE IF EXISTS chain_block_txs CASCADE;
+DROP TABLE IF EXISTS chain_blocks CASCADE;
 DROP TABLE IF EXISTS trace_ledger CASCADE;
 DROP TABLE IF EXISTS shipment_events CASCADE;
 DROP TABLE IF EXISTS batches CASCADE;
@@ -135,6 +137,33 @@ CREATE TABLE trace_ledger (
 );
 
 -- ------------------------------------------------------------
+-- Blockchain: blocks seal batches of trace_ledger transactions.
+--   hash         = SHA-256 of the block header (Merkle root + prev hash + nonce)
+--   prev_hash    = hash of the previous block (tamper evidence)
+--   merkle_root  = root over the transaction hashes in this block
+--   nonce        = proof-of-work counter meeting `difficulty` leading zeros
+--   sealed_at    = text, not timestamptz, so the digest can be recomputed exactly
+-- ------------------------------------------------------------
+CREATE TABLE chain_blocks (
+  id           SERIAL PRIMARY KEY,
+  block_index  INTEGER NOT NULL UNIQUE,
+  prev_hash    TEXT    NOT NULL,
+  merkle_root  TEXT    NOT NULL,
+  nonce        INTEGER NOT NULL,
+  difficulty   INTEGER NOT NULL,
+  hash         TEXT    NOT NULL UNIQUE,
+  sealed_at    TEXT    NOT NULL,
+  tx_count     INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE chain_block_txs (
+  ledger_id INTEGER PRIMARY KEY REFERENCES trace_ledger(id) ON DELETE CASCADE,
+  block_id  INTEGER NOT NULL REFERENCES chain_blocks(id) ON DELETE CASCADE,
+  position  INTEGER NOT NULL,
+  UNIQUE (block_id, position)        -- two transactions cannot share a slot
+);
+
+-- ------------------------------------------------------------
 -- Pharmacist orders to distributors
 -- ------------------------------------------------------------
 CREATE TABLE orders (
@@ -209,6 +238,8 @@ CREATE INDEX idx_shipments_to           ON shipments(to_id);
 CREATE INDEX idx_batches_qr             ON batches(qr_id);
 CREATE INDEX idx_batches_holder         ON batches(holder_id);
 CREATE INDEX idx_ledger_qr              ON trace_ledger(qr_id);
+CREATE INDEX idx_chain_txs_block        ON chain_block_txs(block_id);
+CREATE UNIQUE INDEX idx_chain_txs_position ON chain_block_txs(block_id, position);
 CREATE INDEX idx_orders_pharmacist      ON orders(pharmacist_id);
 CREATE INDEX idx_orders_distributor     ON orders(distributor_id);
 CREATE INDEX idx_bills_pharmacist       ON bills(pharmacist_id);

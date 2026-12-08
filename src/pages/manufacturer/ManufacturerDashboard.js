@@ -98,10 +98,14 @@ function Overview({ stats, medicines, shipments, onGo }) {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total medicines" value={stats?.medicines ?? 0} icon="💊" />
-        <StatCard label="Approved" value={stats?.approved ?? 0} icon="✅" tone="brand" />
-        <StatCard label="Pending approval" value={stats?.pending ?? 0} icon="⏳" tone="warn" />
-        <StatCard label="Rejected" value={stats?.rejected ?? 0} icon="⛔" tone="danger" />
+        <StatCard label="Total medicines" value={stats?.medicines ?? 0} icon="💊"
+          onClick={() => onGo("medicines")} />
+        <StatCard label="Approved" value={stats?.approved ?? 0} icon="✅" tone="brand"
+          onClick={() => onGo("medicines")} />
+        <StatCard label="Pending approval" value={stats?.pending ?? 0} icon="⏳" tone="warn"
+          onClick={() => onGo("medicines")} />
+        <StatCard label="Rejected" value={stats?.rejected ?? 0} icon="⛔" tone="danger"
+          onClick={() => onGo("medicines")} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

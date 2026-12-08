@@ -90,10 +90,14 @@ function Overview({ stats, inventory, bills, incoming, onGo }) {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Today's revenue" value={`₹${Number(stats?.revenueToday || 0).toFixed(2)}`} icon="💰" tone="brand" />
-        <StatCard label="Bills today" value={stats?.billsToday ?? 0} icon="🧾" tone="info" />
-        <StatCard label="Stock batches" value={stats?.inventoryItems ?? 0} icon="📦" hint={`${stats?.totalUnits ?? 0} units`} />
-        <StatCard label="Incoming" value={incoming.length} icon="📥" tone="warn" />
+        <StatCard label="Today's revenue" value={`₹${Number(stats?.revenueToday || 0).toFixed(2)}`} icon="💰" tone="brand"
+          onClick={() => onGo("transactions")} />
+        <StatCard label="Bills today" value={stats?.billsToday ?? 0} icon="🧾" tone="info"
+          onClick={() => onGo("transactions")} />
+        <StatCard label="Stock batches" value={stats?.inventoryItems ?? 0} icon="📦" hint={`${stats?.totalUnits ?? 0} units`}
+          onClick={() => onGo("inventory")} />
+        <StatCard label="Incoming" value={incoming.length} icon="📥" tone="warn"
+          onClick={() => onGo("receive")} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

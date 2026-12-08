@@ -238,7 +238,7 @@ export function EmptyState({ icon = "📭", title, message, action }) {
 }
 
 /* ------------------------------- Stat card ----------------------------- */
-export function StatCard({ label, value, icon, tone = "brand", hint }) {
+export function StatCard({ label, value, icon, tone = "brand", hint, onClick }) {
   const tones = {
     brand: "bg-brand-50 text-brand-700",
     info: "bg-info/10 text-blue-700",
@@ -246,17 +246,30 @@ export function StatCard({ label, value, icon, tone = "brand", hint }) {
     danger: "bg-danger/10 text-red-700",
     ink: "bg-ink-100 text-ink-700",
   };
-  return (
-    <Card className="animate-fade-up p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">{label}</p>
-          <p className="mt-2 text-2xl font-bold text-ink-900">{value}</p>
-          {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
-        </div>
-        {icon && <span className={cx("grid h-11 w-11 place-items-center rounded-2xl text-xl", tones[tone])}>{icon}</span>}
+  const interactive = typeof onClick === "function";
+  const body = (
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">{label}</p>
+        <p className="mt-2 text-2xl font-bold text-ink-900">{value}</p>
+        {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
       </div>
-    </Card>
+      {icon && <span className={cx("grid h-11 w-11 place-items-center rounded-2xl text-xl", tones[tone])}>{icon}</span>}
+    </div>
+  );
+
+  if (!interactive) return <Card className="animate-fade-up p-5">{body}</Card>;
+
+  // Clickable stat: same shape as the static card, so rows stay symmetrical
+  // whether or not a metric has a destination behind it.
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="card animate-fade-up p-5 text-left transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-pop"
+    >
+      {body}
+    </button>
   );
 }
 

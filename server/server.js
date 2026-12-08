@@ -16,6 +16,8 @@ const adminRoutes = require("./routes/admin");
 const statsRoutes = require("./routes/stats");
 const directoryRoutes = require("./routes/directory");
 const verifyRoutes = require("./routes/verify");
+const chainRoutes = require("./routes/chain");
+const { ensureChain } = require("./lib/blockchain");
 
 const app = express();
 
@@ -47,6 +49,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/directory", directoryRoutes);
 app.use("/api/verify", verifyRoutes);
+app.use("/api/chain", chainRoutes);
 
 // Central error handler
 app.use((err, req, res, next) => {
@@ -61,6 +64,19 @@ app.use((err, req, res, next) => {
 const parsedPort = Number(process.env.PORT);
 const PORT = Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 5000;
 
-app.listen(PORT, () => {
-  console.log(`MedSure API running on http://localhost:${PORT}`);
-});
+// Create the blockchain tables on databases that predate them and seal any
+// traceability events that are not yet part of a block, then start serving.
+ensureChain(pool)
+  .then((chain) => {
+    console.log(
+      `Blockchain ready: ${chain.blocks} block(s), ${chain.pendingTransactions} pending transaction(s), difficulty ${chain.difficulty}`
+    );
+  })
+  .catch((err) => {
+    console.warn(`Blockchain initialisation failed: ${err.message}`);
+  })
+  .finally(() => {
+    app.listen(PORT, () => {
+      console.log(`MedSure API running on http://localhost:${PORT}`);
+    });
+  });

@@ -31,12 +31,15 @@ router.get(
     const batch = rows[0];
     const chain = await getChainStages(pool, batch.qr_id);
 
-    // Resolve the parties that handled this batch (simplified for customers)
+    // Resolve the parties that handled this batch (simplified for customers).
+    // `related` also covers the child packages of a batch that has been fully
+    // dispatched, so a customer scanning an emptied package still sees the
+    // pharmacy that received its stock.
     const { rows: parties } = await pool.query(
       `SELECT DISTINCT actor_role, actor_name FROM trace_ledger
         WHERE qr_id = ANY($1::text[]) AND actor_role IN ('manufacturer','distributor','pharmacist')
         ORDER BY actor_role`,
-      [chain.lineage]
+      [chain.related]
     );
 
     res.json({

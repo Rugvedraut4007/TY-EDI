@@ -95,6 +95,8 @@ const TITLES = {
 
 /* ------------------------------- Overview ------------------------------ */
 function Overview({ stats, incoming, inventory, orders, onGo }) {
+  // Same filter the sidebar badge uses, so the card and the badge can never disagree.
+  const pendingOrders = orders.filter((o) => o.status === "pending").length;
   const expiring = inventory.filter((b) => {
     if (!b.expiry_date) return false;
     const days = (new Date(b.expiry_date) - Date.now()) / 86400000;
@@ -103,10 +105,14 @@ function Overview({ stats, incoming, inventory, orders, onGo }) {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Incoming shipments" value={stats?.incoming ?? 0} icon="📥" tone="info" />
-        <StatCard label="Inventory batches" value={stats?.inventoryItems ?? 0} icon="📦" />
-        <StatCard label="Units in stock" value={stats?.totalUnits ?? 0} icon="🔢" tone="brand" />
-        <StatCard label="Pending orders" value={stats?.orders ?? 0} icon="🧾" tone="warn" />
+        <StatCard label="Incoming shipments" value={stats?.incoming ?? 0} icon="📥" tone="info"
+          onClick={() => onGo("incoming")} />
+        <StatCard label="Inventory batches" value={stats?.inventoryItems ?? 0} icon="📦"
+          onClick={() => onGo("inventory")} />
+        <StatCard label="Units in stock" value={stats?.totalUnits ?? 0} icon="🔢" tone="brand"
+          onClick={() => onGo("inventory")} />
+        <StatCard label="Pending orders" value={pendingOrders} icon="🧾" tone="warn"
+          onClick={() => onGo("orders")} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

@@ -124,31 +124,39 @@ function Overview({ stats, flags, complaints, onGo }) {
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Pending approvals" value={c.pendingMedicines ?? 0} icon="⏳" tone="warn"
-          hint={`${c.approvedMedicines ?? 0} approved · ${c.rejectedMedicines ?? 0} rejected`} />
-        <StatCard label="Shipments" value={c.shipments ?? 0} icon="🚚" tone="info" hint={`${c.inTransit ?? 0} in transit`} />
+          hint={`${c.approvedMedicines ?? 0} approved · ${c.rejectedMedicines ?? 0} rejected`}
+          onClick={() => onGo("approvals")} />
+        <StatCard label="Shipments" value={c.shipments ?? 0} icon="🚚" tone="info" hint={`${c.inTransit ?? 0} in transit`}
+          onClick={() => onGo("shipments")} />
         <StatCard label="Bills issued" value={c.bills ?? 0} icon="🧾" hint={`₹${Number(c.revenue || 0).toFixed(2)} total`} />
-        <StatCard label="Open complaints" value={c.openComplaints ?? 0} icon="📣" tone="danger" hint={`${c.complaints ?? 0} total`} />
+        <StatCard label="Open complaints" value={c.openComplaints ?? 0} icon="📣" tone="danger" hint={`${c.complaints ?? 0} total`}
+          onClick={() => onGo("complaints")} />
       </div>
 
-      <div className="mx-auto w-full max-w-lg">
+      {/* Donut and the role counts share one row: no centred half-width slab with dead space. */}
+      <div className="grid gap-5 lg:grid-cols-3">
         <Donut title="Medicines by status" subtitle="Approval pipeline" data={stats?.statusBreakdown || []} />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { role: "Manufacturers", value: c.manufacturers, icon: "🏭" },
-          { role: "Distributors", value: c.distributors, icon: "🚚" },
-          { role: "Pharmacists", value: c.pharmacists, icon: "⚕️" },
-          { role: "Customers", value: c.customers, icon: "👤" },
-        ].map((x) => (
-          <Card key={x.role} className="flex items-center gap-3 p-5">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-ink-100 text-xl">{x.icon}</span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">{x.role}</p>
-              <p className="text-xl font-bold text-ink-900">{x.value ?? 0}</p>
-            </div>
-          </Card>
-        ))}
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
+          {[
+            { role: "Manufacturers", value: c.manufacturers, icon: "🏭" },
+            { role: "Distributors", value: c.distributors, icon: "🚚" },
+            { role: "Pharmacists", value: c.pharmacists, icon: "⚕️" },
+            { role: "Customers", value: c.customers, icon: "👤" },
+          ].map((x) => (
+            <button
+              key={x.role}
+              type="button"
+              onClick={() => onGo("users")}
+              className="card flex items-center gap-3 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-pop"
+            >
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-ink-100 text-xl">{x.icon}</span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">{x.role}</p>
+                <p className="text-xl font-bold text-ink-900">{x.value ?? 0}</p>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
 
       {(flags.length > 0 || complaints.filter((x) => x.status === "pending").length > 0) && (

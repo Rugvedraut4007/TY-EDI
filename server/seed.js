@@ -12,6 +12,7 @@ const bcrypt = require("bcryptjs");
 const pool = require("./db");
 const { appendLedger } = require("./lib/ledger");
 const { sha256 } = require("./lib/ledger");
+const { sealPending } = require("./lib/blockchain");
 
 const VERIFY_SALT = process.env.BILL_SALT || "medsure-bill-secret";
 
@@ -74,7 +75,7 @@ async function makeHop({ code, medicine, from, fromRole, to, toRole, qr, batchNo
     qr_id: qr, batch_id: batch.id, medicine_id: medicine.id, shipment_id: shipment.id,
     event: "DISPATCHED", actor_role: fromRole, actor_id: from.id, actor_name: from.name,
     location: from.org_name || from.name, details: { to: to.name, quantity: qty, batch_no: batchNo },
-  });
+  }, { seal: false });
 
   if (complete) {
     await pool.query(
@@ -86,7 +87,7 @@ async function makeHop({ code, medicine, from, fromRole, to, toRole, qr, batchNo
       qr_id: qr, batch_id: batch.id, medicine_id: medicine.id, shipment_id: shipment.id,
       event: "RECEIVED", actor_role: toRole, actor_id: to.id, actor_name: to.name,
       location: to.org_name || to.name, details: { quantity: qty, batch_no: batchNo },
-    });
+    }, { seal: false });
   }
   return { shipment, batch };
 }
@@ -188,17 +189,17 @@ async function main() {
     qr_id: "MED-PCM20260901-001", batch_id: paraDist.batch.id, medicine_id: para.id,
     event: "SPLIT", actor_role: "distributor", actor_id: dist1.id, actor_name: dist1.name,
     location: dist1.org_name, details: { original_qty: 100, dispatched: 80, remaining: 20, child_qr: "MED-PCM20260901-002" },
-  });
+  }, { seal: false });
   await appendLedger(pool, {
     qr_id: "MED-PCM20260901-002", batch_id: childBatchRows[0].id, medicine_id: para.id,
     shipment_id: childShipRows[0].id, event: "DISPATCHED", actor_role: "distributor", actor_id: dist1.id,
     actor_name: dist1.name, location: dist1.org_name, details: { to: pharm1.name, quantity: 80 },
-  });
+  }, { seal: false });
   await appendLedger(pool, {
     qr_id: "MED-PCM20260901-002", batch_id: childBatchRows[0].id, medicine_id: para.id,
     shipment_id: childShipRows[0].id, event: "RECEIVED", actor_role: "pharmacist", actor_id: pharm1.id,
     actor_name: pharm1.name, location: pharm1.org_name, details: { quantity: 80 },
-  });
+  }, { seal: false });
 
   // Incomplete chain: Amoxicillin reached the distributor but no pharmacist yet
   await makeHop({
@@ -259,6 +260,15 @@ async function main() {
      VALUES ($1,$2,$3,$4,$5,$6,'pending')`,
     ["CMP-DEMO-0001", cust.id, "medicine_quality", para.id, pharm1.id,
      "The blister pack of Paracetamol appeared slightly damaged when purchased."]
+  );
+
+  // Seal the whole demo history into a single genesis block, so the seeded
+  // chain shows a real Merkle tree instead of one block per event.
+  const genesis = await sealPending(pool);
+  console.log(
+    genesis
+      ? `Sealed ${genesis.tx_count} events into block ${genesis.block_index} (merkle ${genesis.merkle_root.slice(0, 16)}..., nonce ${genesis.nonce})`
+      : "No events to seal."
   );
 
   console.log("\nSeed complete.\n");
